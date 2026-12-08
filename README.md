@@ -4,14 +4,14 @@ OmniScrape is a modular web data extraction workspace built with **Java 21, Spri
 
 The repository is being built as a modular monolith with four planned extraction areas:
 
-1. **Website crawler** — bounded extraction of page titles, descriptions, headings, links and text from permitted public websites.
-2. **Business research** — connectors for approved business directories and user-provided sources.
-3. **E-commerce extraction** — source-specific product/catalog adapters for sites where automated access is permitted.
-4. **AI-assisted structuring** — optional conversion of extracted page content into validated structured data through a configured AI provider.
+1. **Website crawler** — bounded extraction of page titles, descriptions, headings, links and readable text from permitted public websites.
+2. **Business lead extraction** — reads Schema.org Organization/LocalBusiness JSON-LD and public `mailto:` / `tel:` links from crawled pages.
+3. **E-commerce extraction** — reads Schema.org Product, Offer and AggregateRating JSON-LD from crawled product pages.
+4. **AI-assisted structuring** — optional provider boundary; no AI API is enabled or called until a provider is configured.
 
 ## Current implementation
 
-The initial foundation includes a React dashboard, a Spring Boot API, persistent scrape jobs, PostgreSQL migrations, bounded website crawling, Docker Compose and CI. Business and e-commerce connectors and AI-provider execution are planned extension points; they are not represented as finished integrations until implemented and tested.
+The initial foundation includes a React dashboard, a Spring Boot API, persistent scrape jobs, PostgreSQL migrations, bounded website crawling, Schema.org business/product extraction, Docker Compose and CI. Business and product extraction depend on the source page publishing structured data or public contact links; sites without those fields may yield no business/product records. Broad site-specific adapters and AI-provider execution remain extension work.
 
 ## Architecture
 
@@ -22,8 +22,8 @@ Spring Boot API
     |-- job lifecycle
     |-- URL safety and extraction
     |-- website crawl module
-    |-- business connector boundary
-    |-- e-commerce adapter boundary
+    |-- Schema.org business lead extractor
+    |-- Schema.org product/offer extractor
     |-- optional AI provider boundary
 PostgreSQL + Flyway
 ```
@@ -60,7 +60,11 @@ Local database defaults are documented in `.env.example` and are for local devel
 
 - `GET /api/health`
 - `GET /api/v1/modules`
-- `POST /api/v1/jobs/website` — JSON body: `{"url":"https://example.com","maxPages":3}`
+- `POST /api/v1/jobs/website` — general website extraction
+- `POST /api/v1/jobs/business` — business details and public contact-link extraction
+- `POST /api/v1/jobs/ecommerce` — structured product/offer extraction
+
+Each POST accepts JSON such as `{"url":"https://example.com","maxPages":3}`.
 - `GET /api/v1/jobs/{id}`
 - `GET /api/v1/jobs/{id}/results`
 
