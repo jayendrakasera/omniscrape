@@ -15,17 +15,26 @@ public class PageExtractor {
     private final ScrapingProperties properties;
     private final UrlSafetyValidator validator;
     private final StructuredDataExtractor structuredDataExtractor;
+    private final RequestPacer requestPacer;
 
     public PageExtractor(ScrapingProperties properties, UrlSafetyValidator validator,
-                         StructuredDataExtractor structuredDataExtractor) {
+                         StructuredDataExtractor structuredDataExtractor, RequestPacer requestPacer) {
         this.properties = properties;
         this.validator = validator;
         this.structuredDataExtractor = structuredDataExtractor;
+        this.requestPacer = requestPacer;
     }
 
     public ExtractedPage extract(URI requested) throws IOException {
-        URI current = validator.validate(requested.toString());
+        URI initial = validator.validate(requested.toString());
+        URI current = initial;
         for (int redirects = 0; redirects <= 3; redirects++) {
+            try {
+                requestPacer.await(current);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Scrape was interrupted", exception);
+            }
             Connection.Response response = Jsoup.connect(current.toString())
                     .userAgent(properties.userAgent())
                     .timeout((int) properties.requestTimeout().toMillis())
@@ -40,7 +49,11 @@ public class PageExtractor {
                 if (location == null || location.isBlank()) {
                     throw new IOException("Redirect response did not include a Location header");
                 }
-                current = validator.validate(current.resolve(location).toString());
+                URI redirected = validator.validate(current.resolve(location).toString());
+                if (!sameOrigin(initial, redirected)) {
+                    throw new IOException("Cross-origin redirects are not followed");
+                }
+                current = redirected;
                 continue;
             }
             if (status < 200 || status >= 300) throw new IOException("Target returned HTTP " + status);
@@ -50,7 +63,6 @@ public class PageExtractor {
             }
 
             Document document = response.parse();
-            // Extract JSON-LD before removing script elements from the readable text.
             var businessLeads = structuredDataExtractor.businesses(document, current.toString());
             var products = structuredDataExtractor.products(document, current.toString());
             document.select("script,style,noscript,svg").remove();
@@ -68,5 +80,16 @@ public class PageExtractor {
                     businessLeads, products);
         }
         throw new IOException("Too many redirects");
+    }
+
+    private boolean sameOrigin(URI left, URI right) {
+        return left.getScheme().equalsIgnoreCase(right.getScheme())
+                && left.getHost().equalsIgnoreCase(right.getHost())
+                && effectivePort(left) == effectivePort(right);
+    }
+
+    private int effectivePort(URI uri) {
+        if (uri.getPort() != -1) return uri.getPort();
+        return uri.getScheme().equalsIgnoreCase("https") ? 443 : 80;
     }
 }
