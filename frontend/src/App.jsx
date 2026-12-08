@@ -80,6 +80,34 @@ function App() {
     URL.revokeObjectURL(objectUrl);
   }
 
+  function exportCsv() {
+    const rows = [];
+    for (const page of results) {
+      rows.push({ type: "page", sourceUrl: page.url, name: page.title });
+      for (const lead of page.businessLeads || []) {
+        rows.push({ type: "business", sourceUrl: lead.sourceUrl, name: lead.name,
+          website: lead.website, email: lead.email, telephone: lead.telephone, address: lead.address });
+      }
+      for (const product of page.products || []) {
+        rows.push({ type: "product", sourceUrl: product.sourceUrl, name: product.name,
+          website: product.productUrl, image: product.imageUrl, price: product.price,
+          currency: product.currency, availability: product.availability,
+          rating: product.rating, reviewCount: product.reviewCount });
+      }
+    }
+    const columns = ["type", "sourceUrl", "name", "website", "email", "telephone", "address",
+      "image", "price", "currency", "availability", "rating", "reviewCount"];
+    const quote = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const csv = [columns.map(quote).join(","), ...rows.map((row) => columns.map((key) => quote(row[key])).join(","))].join("\\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = objectUrl;
+    anchor.download = "omniscrape-results.csv";
+    anchor.click();
+    URL.revokeObjectURL(objectUrl);
+  }
+
   const currentModule = modules.find((item) => item.id === active);
   const pageTitle = active === "overview" ? "Overview" : currentModule?.label || "Overview";
 
@@ -222,7 +250,10 @@ function App() {
                   </div>
                   {job.errorMessage && <div className="error-banner">{job.errorMessage}</div>}
                   {job.status === "COMPLETED" && results.length > 0 && (
-                    <button className="secondary-button export-button" onClick={exportJson}><ArrowDownToLine size={16} /> Export JSON</button>
+                    <div className="export-actions">
+                      <button className="secondary-button export-button" onClick={exportJson}><ArrowDownToLine size={16} /> Export JSON</button>
+                      <button className="secondary-button export-button" onClick={exportCsv}><ArrowDownToLine size={16} /> Export CSV</button>
+                    </div>
                   )}
                   {results.map((result) => (
                     <article className="result-row" key={result.url}>
