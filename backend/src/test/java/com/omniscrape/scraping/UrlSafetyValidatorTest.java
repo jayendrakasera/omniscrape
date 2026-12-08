@@ -35,4 +35,10 @@ class UrlSafetyValidatorTest {
         assertThrows(IllegalArgumentException.class,
                 () -> validator.validate("http://localhost:8080"));
     }
+    @Test
+    void rejectsNonStandardWebPorts() {
+        assertThrows(IllegalArgumentException.class,
+                () -> validator.validate("http://example.com:8080"));
+    }
+
 }
