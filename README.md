@@ -72,7 +72,7 @@ Each POST accepts JSON such as `{"url":"https://example.com","maxPages":3}`.
 
 Use this software only for sources you are authorized to access. Review the target site's terms, published crawl guidance, rate limits, and applicable privacy/data-protection requirements. OmniScrape does not attempt to bypass authentication, CAPTCHAs, paywalls or bot protections.
 
-The backend validates HTTP/HTTPS URLs, blocks local/private/reserved network destinations, re-validates redirects, limits crawl depth/page count, applies timeouts and restricts response size. Production deployments should additionally enforce network egress controls, TLS, authentication, API rate limits, audit logging and secrets management. URL/DNS checks are defense in depth, not a guarantee against every infrastructure-specific SSRF or DNS-rebinding scenario.
+The backend validates HTTP/HTTPS URLs, blocks local/private/reserved network destinations, checks robots.txt Allow/Disallow rules, paces requests at least 750 ms per origin, re-validates redirects, limits crawl depth/page count, applies timeouts and restricts response size. Crawl-delay extensions are not interpreted yet. Production deployments should additionally enforce network egress controls, TLS, authentication, API rate limits, audit logging and secrets management. URL/DNS checks are defense in depth, not a guarantee against every infrastructure-specific SSRF or DNS-rebinding scenario.
 
 ## License
 
