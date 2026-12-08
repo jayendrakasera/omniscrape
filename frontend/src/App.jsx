@@ -8,8 +8,8 @@ import { api } from "./api";
 
 const modules = [
   { id: "website", label: "Website crawler", description: "Extract page content, links, headings and metadata.", icon: Globe2, color: "blue", state: "Available", tag: "READY" },
-  { id: "business", label: "Business leads", description: "Research public company details and business websites.", icon: Building2, color: "violet", state: "Connectors planned", tag: "PLANNED" },
-  { id: "ecommerce", label: "E-commerce data", description: "Collect product catalogs and pricing from permitted sources.", icon: ShoppingBag, color: "amber", state: "Site adapters planned", tag: "PLANNED" },
+  { id: "business", label: "Business leads", description: "Extract organization details and public contact links from structured website data.", icon: Building2, color: "violet", state: "Schema.org + contact links", tag: "READY" },
+  { id: "ecommerce", label: "E-commerce data", description: "Extract product names, offers, prices and ratings from structured page data.", icon: ShoppingBag, color: "amber", state: "Schema.org product data", tag: "READY" },
   { id: "ai", label: "AI extraction", description: "Turn extracted content into structured, validated JSON.", icon: Bot, color: "green", state: "Optional · not configured", tag: "OPTIONAL" }
 ];
 
@@ -30,7 +30,13 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!job || ["COMPLETED", "FAILED"].includes(job.status)) return undefined;
+    if (!job) return undefined;
+    if (job.status === "COMPLETED") {
+      api.getResults(job.id).then((pages) => setResults(Array.isArray(pages) ? pages : []))
+        .catch((pollError) => setError(pollError.message));
+      return undefined;
+    }
+    if (job.status === "FAILED") return undefined;
     const timer = window.setInterval(async () => {
       try {
         const latest = await api.getJob(job.id);
@@ -53,10 +59,9 @@ function App() {
     setJob(null);
     setBusy(true);
     try {
-      const created = await api.createWebsiteJob({
-        url: url.trim(),
-        maxPages: Number(maxPages)
-      });
+      const create = active === "business" ? api.createBusinessJob
+        : active === "ecommerce" ? api.createEcommerceJob : api.createWebsiteJob;
+      const created = await create({ url: url.trim(), maxPages: Number(maxPages) });
       setJob(created);
     } catch (requestError) {
       setError(requestError.message);
@@ -135,7 +140,7 @@ function App() {
             <div className="date-chip"><Activity size={15} /> Modular workspace</div>
           </section>
 
-          {active !== "overview" && active !== "website" ? (
+          {active === "ai" ? (
             <section className="module-placeholder panel">
               <div className={`module-icon ${currentModule?.color}`}>
                 {currentModule && <currentModule.icon size={25} />}
@@ -145,7 +150,7 @@ function App() {
               <p>{currentModule?.description}</p>
               <div className="notice">
                 <ShieldCheck size={17} />
-                <span>This module is reserved in the architecture. Its source connectors and working extraction flow are not implemented in this initial foundation yet.</span>
+                <span>AI extraction is an optional extension point. No AI provider or API key is configured in this repository, so no external AI requests are made.</span>
               </div>
             </section>
           ) : (
@@ -174,19 +179,19 @@ function App() {
               </section>
 
               <section className="section-heading">
-                <div><h2>Start extracting</h2><p>Run a bounded crawl against a public website you are permitted to access.</p></div>
+                <div><h2>{active === "business" ? "Find business details" : active === "ecommerce" ? "Extract product data" : "Start extracting"}</h2><p>{active === "business" ? "Extract Schema.org organization details and public email/telephone links." : active === "ecommerce" ? "Extract Schema.org Product and Offer data from permitted product pages." : "Run a bounded crawl against a public website you are permitted to access."}</p></div>
                 <span className="section-meta"><ShieldCheck size={14} /> Safe crawl defaults</span>
               </section>
 
               <section className="panel scrape-panel">
                 <div className="panel-title">
                   <div className="panel-title-icon"><Globe2 size={18} /></div>
-                  <div><h3>Website crawler</h3><p>Extract page structure and readable content with Jsoup.</p></div>
+                  <div><h3>{active === "business" ? "Business lead extractor" : active === "ecommerce" ? "Product data extractor" : "Website crawler"}</h3><p>{active === "business" ? "Parse structured organization data and public contact links." : active === "ecommerce" ? "Parse structured product, offer and rating data." : "Extract page structure and readable content with Jsoup."}</p></div>
                   <span className="status-pill ready">READY</span>
                 </div>
 
                 <form onSubmit={startScrape}>
-                  <label htmlFor="target-url">TARGET WEBSITE URL</label>
+                  <label htmlFor="target-url">{active === "business" ? "BUSINESS WEBSITE OR DIRECTORY URL" : active === "ecommerce" ? "PRODUCT PAGE OR CATALOG URL" : "TARGET WEBSITE URL"}</label>
                   <div className="input-wrap">
                     <Globe2 size={17} />
                     <input id="target-url" type="url" required value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://example.com" />
@@ -227,6 +232,18 @@ function App() {
                         <p>{result.description || result.text?.slice(0, 220) || "No description extracted."}</p>
                       </div>
                       <span>{result.headings?.length || 0} headings</span>
+                      {result.businessLeads?.map((lead, index) => (
+                        <div className="structured-result" key={`lead-${index}`}>
+                          <strong>{lead.name}</strong>
+                          <p>{[lead.email, lead.telephone, lead.address].filter(Boolean).join(" · ") || "No public contact fields found"}</p>
+                        </div>
+                      ))}
+                      {result.products?.map((product, index) => (
+                        <div className="structured-result" key={`product-${index}`}>
+                          <strong>{product.name}</strong>
+                          <p>{[product.price && `${product.price} ${product.currency || ""}`, product.availability, product.rating && `Rating ${product.rating}`].filter(Boolean).join(" · ") || product.description}</p>
+                        </div>
+                      ))}
                     </article>
                   ))}
                 </section>
@@ -242,7 +259,7 @@ function App() {
                     <div className={`module-icon ${item.color}`}><item.icon size={20} /></div>
                     <div className="module-card-title">
                       <h3>{item.label}</h3>
-                      <span className={item.id === "website" ? "status-pill ready" : "status-pill planned"}>{item.tag}</span>
+                      <span className={["website", "business", "ecommerce"].includes(item.id) ? "status-pill ready" : "status-pill planned"}>{item.tag}</span>
                     </div>
                     <p>{item.description}</p>
                     <div className="module-card-foot"><span>{item.state}</span><ChevronRight size={16} /></div>
