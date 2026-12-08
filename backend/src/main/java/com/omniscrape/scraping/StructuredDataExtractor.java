@@ -125,7 +125,7 @@ public class StructuredDataExtractor {
 
     private JsonNode first(JsonNode node) {
         if (node == null || node.isNull()) return mapper.getNodeFactory().nullNode();
-        return node.isArray() ? (node.isEmpty() ? mapper.nullNode() : node.get(0)) : node;
+        return node.isArray() ? (node.isEmpty() ? mapper.getNodeFactory().nullNode() : node.get(0)) : node;
     }
 
     private String text(JsonNode node) {
