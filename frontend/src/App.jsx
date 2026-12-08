@@ -22,6 +22,9 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [health, setHealth] = useState("Checking");
+  const [aiPrompt, setAiPrompt] = useState("Extract the main entities, important facts, contact information and a short summary. Return fields named summary, entities, facts, and contact_details.");
+  const [aiResult, setAiResult] = useState(null);
+  const [aiBusy, setAiBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -81,6 +84,26 @@ function App() {
       setBusy(false);
     }
   }
+
+  async function startAiExtraction(event) {
+    event.preventDefault();
+    setError("");
+    setAiResult(null);
+    setAiBusy(true);
+    try {
+      const result = await api.aiExtract({
+        url: url.trim(),
+        maxPages: Math.min(Number(maxPages), 3),
+        instruction: aiPrompt.trim()
+      });
+      setAiResult(result);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
 
   function exportJson() {
     const blob = new Blob([JSON.stringify(results, null, 2)], { type: "application/json" });
@@ -181,18 +204,55 @@ function App() {
           </section>
 
           {active === "ai" ? (
-            <section className="module-placeholder panel">
-              <div className={`module-icon ${currentModule?.color}`}>
-                {currentModule && <currentModule.icon size={25} />}
-              </div>
-              <span className="status-pill planned">{currentModule?.tag}</span>
-              <h2>{pageTitle}</h2>
-              <p>{currentModule?.description}</p>
-              <div className="notice">
-                <ShieldCheck size={17} />
-                <span>AI extraction is an optional extension point. No AI provider or API key is configured in this repository, so no external AI requests are made.</span>
-              </div>
-            </section>
+            <>
+              <section className="section-heading">
+                <div><h2>Extract with AI</h2><p>Fetch up to three permitted pages, then ask a configured AI provider to return structured JSON.</p></div>
+                <span className="section-meta"><Bot size={14} /> OPTIONAL PROVIDER</span>
+              </section>
+              <section className="panel scrape-panel">
+                <div className="panel-title">
+                  <div className="panel-title-icon"><Bot size={18} /></div>
+                  <div><h3>AI structured extraction</h3><p>OpenAI-compatible chat completions · JSON output</p></div>
+                  <span className="status-pill planned">OPTIONAL</span>
+                </div>
+                <form onSubmit={startAiExtraction}>
+                  <label htmlFor="ai-target-url">SOURCE WEBSITE URL</label>
+                  <div className="input-wrap">
+                    <Globe2 size={17} />
+                    <input id="ai-target-url" type="url" required value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://example.com" />
+                  </div>
+                  <label htmlFor="ai-instruction" className="ai-instruction-label">WHAT SHOULD AI EXTRACT?</label>
+                  <textarea id="ai-instruction" className="ai-textarea" value={aiPrompt} onChange={(event) => setAiPrompt(event.target.value)} maxLength={2000} required />
+                  <div className="form-bottom">
+                    <div>
+                      <label htmlFor="ai-page-limit">MAX PAGES (AI LIMIT: 3)</label>
+                      <select id="ai-page-limit" value={maxPages} onChange={(event) => setMaxPages(event.target.value)}>
+                        {[1, 2, 3].map((number) => <option key={number} value={number}>{number} pages</option>)}
+                      </select>
+                    </div>
+                    <button className="primary-button" disabled={aiBusy || health !== "Connected"}>
+                      {aiBusy ? <LoaderCircle className="spin" size={17} /> : <Sparkles size={17} />}
+                      Run AI extraction <ArrowUpRight size={15} />
+                    </button>
+                  </div>
+                </form>
+                <div className="fine-print"><ShieldCheck size={14} /> Requires AI_ENABLED=true and AI_API_KEY on the backend · AI API usage may incur charges</div>
+                {error && <div className="error-banner"><X size={16} /> {error}</div>}
+              </section>
+              {aiResult && <section className="panel ai-result-panel">
+                <div className="job-heading"><div><span className="eyebrow">STRUCTURED AI OUTPUT</span><h3>{aiResult.model} · {aiResult.pagesProcessed} pages</h3></div><span className="status-pill completed">COMPLETED</span></div>
+                <pre className="ai-json">{JSON.stringify(aiResult.data, null, 2)}</pre>
+                <button className="secondary-button export-button" onClick={() => {
+                  const blob = new Blob([JSON.stringify(aiResult.data, null, 2)], { type: "application/json" });
+                  const objectUrl = URL.createObjectURL(blob);
+                  const anchor = document.createElement("a");
+                  anchor.href = objectUrl;
+                  anchor.download = "omniscrape-ai-result.json";
+                  anchor.click();
+                  URL.revokeObjectURL(objectUrl);
+                }}><ArrowDownToLine size={16} /> Export JSON</button>
+              </section>}
+            </>
           ) : (
             <>
               <section className="stats-grid">
