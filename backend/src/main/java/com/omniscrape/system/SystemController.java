@@ -16,8 +16,8 @@ public class SystemController {
     public List<Map<String, String>> modules() {
         return List.of(
                 Map.of("id", "website", "name", "Website crawler", "status", "AVAILABLE"),
-                Map.of("id", "business", "name", "Business lead research", "status", "PLANNED_CONNECTORS"),
-                Map.of("id", "ecommerce", "name", "E-commerce extraction", "status", "PLANNED_ADAPTERS"),
+                Map.of("id", "business", "name", "Business lead extraction", "status", "AVAILABLE_SCHEMA_ORG"),
+                Map.of("id", "ecommerce", "name", "E-commerce product extraction", "status", "AVAILABLE_SCHEMA_ORG"),
                 Map.of("id", "ai", "name", "AI data extraction", "status", "OPTIONAL_NOT_CONFIGURED")
         );
     }
