@@ -98,8 +98,8 @@ function App() {
     const columns = ["type", "sourceUrl", "name", "website", "email", "telephone", "address",
       "image", "price", "currency", "availability", "rating", "reviewCount"];
     const quote = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
-    const csv = [columns.map(quote).join(","), ...rows.map((row) => columns.map((key) => quote(row[key])).join(","))].join("\\n");
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const csv = [columns.map(quote).join(","), ...rows.map((row) => columns.map((key) => quote(row[key])).join(","))].join("\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = objectUrl;
