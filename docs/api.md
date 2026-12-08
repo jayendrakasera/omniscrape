@@ -34,3 +34,10 @@ Each page contains:
 - products: detected structured product records
 
 Business and product fields depend on the structured data exposed by the source page. Missing source data is returned as an empty array or empty field.
+
+## Optional AI extraction
+
+- `POST /api/v1/ai/extract` — accepts `url`, `maxPages` (1–3), and `instruction` (maximum 2,000 characters).
+- Returns `model`, `pagesProcessed`, and the parsed JSON object in `data`.
+- Returns HTTP 503 while AI is disabled or the API key is missing.
+- The configured provider must support an OpenAI-compatible `/chat/completions` route and JSON-object response mode.
