@@ -23,3 +23,10 @@ omniscrape:
     max-response-bytes: 2097152
     max-pages: 10
     user-agent: "OmniScrapeBot/0.1 (+https://github.com/jayendrakasera/omniscrape)"
+
+  ai:
+    enabled: ${AI_ENABLED:false}
+    base-url: ${AI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gpt-4o-mini}
+    timeout: ${AI_TIMEOUT:45s}
