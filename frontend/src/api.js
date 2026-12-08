@@ -15,13 +15,17 @@ async function request(path, options = {}) {
   return response.json();
 }
 
+const createJob = (module) => (payload) => request(`/api/v1/jobs/${module}`, {
+  method: "POST",
+  body: JSON.stringify(payload)
+});
+
 export const api = {
   health: () => request("/api/health"),
   modules: () => request("/api/v1/modules"),
-  createWebsiteJob: (payload) => request("/api/v1/jobs/website", {
-    method: "POST",
-    body: JSON.stringify(payload)
-  }),
+  createWebsiteJob: createJob("website"),
+  createBusinessJob: createJob("business"),
+  createEcommerceJob: createJob("ecommerce"),
   getJob: (id) => request(`/api/v1/jobs/${id}`),
   getResults: (id) => request(`/api/v1/jobs/${id}/results`)
 };
