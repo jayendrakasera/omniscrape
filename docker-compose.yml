@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: omniscrape-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-omniscrape}
+      POSTGRES_USER: ${POSTGRES_USER:-omniscrape}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-omniscrape_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - omniscrape-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-omniscrape} -d ${POSTGRES_DB:-omniscrape}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  omniscrape-postgres-data:
