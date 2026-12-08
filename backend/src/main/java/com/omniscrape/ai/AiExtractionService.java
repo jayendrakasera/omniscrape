@@ -29,7 +29,6 @@ public class AiExtractionService {
         requestFactory.setConnectTimeout(timeout);
         requestFactory.setReadTimeout(timeout);
         this.client = RestClient.builder()
-                .baseUrl(trimTrailingSlash(properties.baseUrl()))
                 .requestFactory(requestFactory)
                 .build();
     }
@@ -65,7 +64,7 @@ public class AiExtractionService {
 
         try {
             JsonNode response = client.post()
-                    .uri("/chat/completions")
+                    .uri(trimTrailingSlash(properties.baseUrl()) + "/chat/completions")
                     .contentType(MediaType.APPLICATION_JSON)
                     .accept(MediaType.APPLICATION_JSON)
                     .header("Authorization", "Bearer " + properties.apiKey())
