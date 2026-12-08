@@ -26,6 +26,10 @@ export const api = {
   createWebsiteJob: createJob("website"),
   createBusinessJob: createJob("business"),
   createEcommerceJob: createJob("ecommerce"),
+  aiExtract: (payload) => request("/api/v1/ai/extract", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  }),
   getJob: (id) => request(`/api/v1/jobs/${id}`),
   getResults: (id) => request(`/api/v1/jobs/${id}/results`)
 };
