@@ -34,6 +34,6 @@ The current worker queue is in-process. Jobs survive in PostgreSQL, but queued/r
 
 ## Security boundaries
 
-The URL validator permits HTTP/HTTPS and standard ports only, rejects embedded credentials, localhost and private/reserved IP ranges, and rechecks redirects. This reduces SSRF risk but is not a complete security boundary: DNS may change between validation and connection. Use network egress restrictions in any hosted environment.
+The URL validator permits HTTP/HTTPS and standard ports only, rejects embedded credentials, localhost and private/reserved IP ranges, and rechecks redirects. The crawler retrieves robots.txt, applies matching Allow/Disallow rules, and paces requests at least 750 ms per origin. Crawl-delay extensions are not interpreted yet. Cross-origin redirects are rejected. These controls reduce risk but do not create a complete security boundary: DNS may change between validation and connection. Use network egress restrictions in any hosted environment.
 
 There is no user authentication, multi-tenancy, API quota system, distributed rate limiter, or production secrets-management setup in this first release. Keep the API private/local until those controls are added. Only crawl sources you are authorized to access, and review each source's terms and published crawling guidance.
