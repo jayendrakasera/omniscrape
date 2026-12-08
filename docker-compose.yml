@@ -26,6 +26,11 @@ services:
       DATABASE_USERNAME: ${POSTGRES_USER:-omniscrape}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-omniscrape_dev}
       SERVER_PORT: 8080
+      AI_ENABLED: ${AI_ENABLED:-false}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_TIMEOUT: ${AI_TIMEOUT:-45s}
     ports:
       - "8080:8080"
     depends_on:
