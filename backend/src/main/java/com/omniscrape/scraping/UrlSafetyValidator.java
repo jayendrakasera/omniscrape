@@ -25,6 +25,10 @@ public class UrlSafetyValidator {
         if (uri.getUserInfo() != null || uri.getHost() == null) {
             throw new IllegalArgumentException("URL must include a hostname and must not contain credentials");
         }
+        int expectedPort = scheme.equalsIgnoreCase("https") ? 443 : 80;
+        if (uri.getPort() != -1 && uri.getPort() != expectedPort) {
+            throw new IllegalArgumentException("Only standard HTTP (80) and HTTPS (443) ports are allowed");
+        }
         String host = uri.getHost().toLowerCase(Locale.ROOT);
         if (host.equals("localhost") || host.endsWith(".localhost") || host.endsWith(".local")) {
             throw new IllegalArgumentException("Local hostnames are not allowed");
