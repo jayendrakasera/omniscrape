@@ -24,9 +24,21 @@ function App() {
   const [health, setHealth] = useState("Checking");
 
   useEffect(() => {
-    api.health()
-      .then(() => setHealth("Connected"))
-      .catch(() => setHealth("Offline"));
+    let active = true;
+    const checkHealth = async () => {
+      try {
+        await api.health();
+        if (active) setHealth("Connected");
+      } catch {
+        if (active) setHealth("Offline");
+      }
+    };
+    checkHealth();
+    const timer = window.setInterval(checkHealth, 4000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
