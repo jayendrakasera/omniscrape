@@ -37,3 +37,14 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+  container-images:
+    name: Docker image builds
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -t omniscrape-api:ci ./backend
+      - name: Build web image
+        run: docker build -t omniscrape-web:ci ./frontend
