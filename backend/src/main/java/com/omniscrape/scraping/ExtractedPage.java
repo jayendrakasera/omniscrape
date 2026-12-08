@@ -1,5 +1,7 @@
 package com.omniscrape.scraping;
 
+import com.omniscrape.business.BusinessLead;
+import com.omniscrape.ecommerce.ProductListing;
 import java.util.List;
 
 public record ExtractedPage(
@@ -8,5 +10,7 @@ public record ExtractedPage(
         String description,
         List<String> headings,
         List<String> links,
-        String text
+        String text,
+        List<BusinessLead> businessLeads,
+        List<ProductListing> products
 ) {}
