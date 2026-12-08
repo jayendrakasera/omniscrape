@@ -32,18 +32,22 @@ public class StructuredDataExtractor {
             found.putIfAbsent(name.toLowerCase(Locale.ROOT) + "|" + website, lead);
         }
 
-        if (found.isEmpty()) {
-            String email = document.select("a[href^=mailto:]").stream()
-                    .map(e -> normalizeContact(e.attr("href"), "mailto:"))
-                    .filter(v -> !v.isBlank()).findFirst().orElse("");
-            String phone = document.select("a[href^=tel:]").stream()
-                    .map(e -> normalizeContact(e.attr("href"), "tel:"))
-                    .filter(v -> !v.isBlank()).findFirst().orElse("");
-            if (!email.isBlank() || !phone.isBlank()) {
-                String name = document.title().isBlank() ? sourceUrl : document.title();
-                found.put(name.toLowerCase(Locale.ROOT) + "|" + sourceUrl,
-                        new BusinessLead(name, sourceUrl, email, phone, "", sourceUrl));
-            }
+        String pageEmail = document.select("a[href^=mailto:]").stream()
+                .map(e -> normalizeContact(e.attr("href"), "mailto:"))
+                .filter(v -> !v.isBlank()).findFirst().orElse("");
+        String pagePhone = document.select("a[href^=tel:]").stream()
+                .map(e -> normalizeContact(e.attr("href"), "tel:"))
+                .filter(v -> !v.isBlank()).findFirst().orElse("");
+        if (found.isEmpty() && (!pageEmail.isBlank() || !pagePhone.isBlank())) {
+            String name = document.title().isBlank() ? sourceUrl : document.title();
+            found.put(name.toLowerCase(Locale.ROOT) + "|" + sourceUrl,
+                    new BusinessLead(name, sourceUrl, pageEmail, pagePhone, "", sourceUrl));
+        } else if (!found.isEmpty() && (!pageEmail.isBlank() || !pagePhone.isBlank())) {
+            found.replaceAll((key, lead) -> new BusinessLead(
+                    lead.name(), lead.website(),
+                    lead.email().isBlank() ? pageEmail : lead.email(),
+                    lead.telephone().isBlank() ? pagePhone : lead.telephone(),
+                    lead.address(), lead.sourceUrl()));
         }
         return List.copyOf(found.values());
     }
@@ -114,12 +118,15 @@ public class StructuredDataExtractor {
     private String address(JsonNode value) {
         if (value == null || value.isNull()) return "";
         if (value.isTextual()) return value.asText();
+        JsonNode country = value.get("addressCountry");
+        String countryName = text(country);
+        if (countryName.isBlank() && country != null) countryName = text(country.get("name"));
         return String.join(", ", List.of(
                 text(value.get("streetAddress")),
                 text(value.get("addressLocality")),
                 text(value.get("addressRegion")),
                 text(value.get("postalCode")),
-                text(value.get("addressCountry"))
+                countryName
         ).stream().filter(part -> !part.isBlank()).toList());
     }
 
