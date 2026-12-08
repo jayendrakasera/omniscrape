@@ -1,0 +1,36 @@
+# REST API reference
+
+Base URL: http://localhost:8080
+
+## Health and modules
+
+- GET /api/health
+- GET /api/v1/modules
+
+## Create extraction jobs
+
+All job-creation endpoints accept a JSON body like:
+
+    {"url":"https://example.com","maxPages":3}
+
+The page limit must be between 1 and 10.
+
+- POST /api/v1/jobs/website
+- POST /api/v1/jobs/business
+- POST /api/v1/jobs/ecommerce
+
+Each request returns HTTP 202 and a job object with an ID and status.
+
+## Poll and retrieve results
+
+- GET /api/v1/jobs/{id} — job status and error, if any.
+- GET /api/v1/jobs/{id}/results — array of extracted page objects.
+
+Each page contains:
+
+- url, title, description
+- headings, links, text
+- businessLeads: detected organization/contact records
+- products: detected structured product records
+
+Business and product fields depend on the structured data exposed by the source page. Missing source data is returned as an empty array or empty field.
