@@ -11,7 +11,7 @@ The repository is being built as a modular monolith with four planned extraction
 
 ## Current implementation
 
-The initial foundation includes a React dashboard, a Spring Boot API, persistent scrape jobs, PostgreSQL migrations, bounded website crawling, Schema.org business/product extraction, Docker Compose and CI. Business and product extraction depend on the source page publishing structured data or public contact links; sites without those fields may yield no business/product records. Broad site-specific adapters and AI-provider execution remain extension work.
+The initial foundation includes a React dashboard, a Spring Boot API, persistent scrape jobs, PostgreSQL migrations, bounded website crawling, Schema.org business/product extraction, Docker Compose and CI. Business and product extraction depend on the source page publishing structured data or public contact links; sites without those fields may yield no business/product records. Broad site-specific adapters remain extension work.
 
 ## Architecture
 
@@ -67,6 +67,21 @@ Local database defaults are documented in `.env.example` and are for local devel
 Each POST accepts JSON such as `{"url":"https://example.com","maxPages":3}`.
 - `GET /api/v1/jobs/{id}`
 - `GET /api/v1/jobs/{id}/results`
+- `POST /api/v1/ai/extract` — optional AI extraction, body: `{"url":"https://example.com","maxPages":2,"instruction":"Extract a company profile"}`
+
+## Optional AI provider
+
+AI extraction is disabled by default. To enable it, set these variables in the backend environment (or in the root `.env` file when using Docker Compose):
+
+```dotenv
+AI_ENABLED=true
+AI_BASE_URL=https://api.openai.com/v1
+AI_API_KEY=your-provider-api-key
+AI_MODEL=gpt-4o-mini
+AI_TIMEOUT=45s
+```
+
+Then restart the backend. The dashboard's AI Extraction page accepts a URL and a natural-language extraction instruction. The API crawls up to three pages using the same URL safety, robots.txt and pacing rules, then submits page text to the configured OpenAI-compatible `/chat/completions` endpoint and expects JSON-object output. Provider usage may incur charges. Keep the key private; never commit it to Git. Use `AI_ENABLED=false` to disable the integration.
 
 ## Responsible-use and security notes
 
