@@ -1,9 +1,12 @@
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 COPY pom.xml .
-RUN mvn -B dependency:go-offline
 COPY src ./src
-RUN mvn -B clean package -DskipTests
+RUN for attempt in 1 2 3; do \
+      mvn -B clean package -DskipTests && exit 0; \
+      echo "Maven build attempt ${attempt} failed; retrying shortly"; \
+      sleep $((attempt * 8)); \
+    done; exit 1
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
