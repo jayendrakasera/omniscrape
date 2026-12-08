@@ -1,0 +1,31 @@
+package com.omniscrape.job;
+
+import com.omniscrape.scraping.UrlSafetyValidator;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ScrapeJobService {
+    private final ScrapeJobRepository jobs;
+    private final ScrapeWorker worker;
+    private final UrlSafetyValidator urlSafetyValidator;
+
+    public ScrapeJobService(ScrapeJobRepository jobs, ScrapeWorker worker,
+                            UrlSafetyValidator urlSafetyValidator) {
+        this.jobs = jobs;
+        this.worker = worker;
+        this.urlSafetyValidator = urlSafetyValidator;
+    }
+
+    public ScrapeJob createWebsiteJob(String rawUrl, int maxPages) {
+        String safeUrl = urlSafetyValidator.validate(rawUrl).toString();
+        // save() commits before the asynchronous worker loads the new row.
+        ScrapeJob job = jobs.save(new ScrapeJob(UUID.randomUUID(), "WEBSITE", safeUrl, maxPages));
+        worker.process(job.getId());
+        return job;
+    }
+
+    public ScrapeJob get(UUID id) {
+        return jobs.findById(id).orElseThrow(() -> new IllegalArgumentException("Job not found"));
+    }
+}
