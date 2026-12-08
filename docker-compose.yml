@@ -16,6 +16,29 @@ services:
       interval: 5s
       timeout: 5s
       retries: 15
-
+  backend:
+    build:
+      context: ./backend
+    container_name: omniscrape-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-omniscrape}
+      DATABASE_USERNAME: ${POSTGRES_USER:-omniscrape}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-omniscrape_dev}
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  frontend:
+    build:
+      context: ./frontend
+    container_name: omniscrape-web
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
 volumes:
   omniscrape-postgres-data:
