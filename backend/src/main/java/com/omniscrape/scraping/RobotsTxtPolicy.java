@@ -45,7 +45,7 @@ public class RobotsTxtPolicy {
         }
     }
 
-    boolean isAllowed(URI page, List<Rule> rules) {
+    public boolean isAllowed(URI page, List<Rule> rules) {
         String path = page.getRawPath() == null || page.getRawPath().isEmpty() ? "/" : page.getRawPath();
         if (page.getRawQuery() != null) path += "?" + page.getRawQuery();
 
