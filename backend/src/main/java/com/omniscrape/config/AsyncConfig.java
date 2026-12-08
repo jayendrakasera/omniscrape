@@ -1,17 +1,22 @@
 package com.omniscrape.config;
 
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import java.util.concurrent.Executor;
 
 @Configuration
-@EnableAsync
 public class AsyncConfig {
-    @Bean(name = "scrapeExecutor", destroyMethod = "close")
+    @Bean(name = "scrapeExecutor")
     public Executor scrapeExecutor() {
-        return Executors.newFixedThreadPool(3,
-                Thread.ofPlatform().name("omniscrape-worker-", 0).factory());
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(3);
+        executor.setQueueCapacity(30);
+        executor.setThreadNamePrefix("omniscrape-worker-");
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(10);
+        executor.initialize();
+        return executor;
     }
 }
