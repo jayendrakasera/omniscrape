@@ -77,7 +77,7 @@ public class StructuredDataExtractor {
 
     private List<JsonNode> schemaNodes(Document document) {
         List<JsonNode> nodes = new ArrayList<>();
-        for (Element script : document.select("script[type=application/ld+json]")) {
+        for (Element script : document.select("script[type=\"application/ld+json\"]")) {
             String json = script.data().isBlank() ? script.html() : script.data();
             try {
                 collect(mapper.readTree(json), nodes);
@@ -124,7 +124,7 @@ public class StructuredDataExtractor {
     }
 
     private JsonNode first(JsonNode node) {
-        if (node == null || node.isNull()) return mapper.nullNode();
+        if (node == null || node.isNull()) return mapper.getNodeFactory().nullNode();
         return node.isArray() ? (node.isEmpty() ? mapper.nullNode() : node.get(0)) : node;
     }
 
