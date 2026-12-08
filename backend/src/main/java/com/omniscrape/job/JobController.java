@@ -21,8 +21,20 @@ public class JobController {
 
     @PostMapping("/website")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public JobResponse create(@Valid @RequestBody CreateWebsiteJobRequest request) {
-        return JobResponse.from(service.createWebsiteJob(request.url(), request.maxPages()));
+    public JobResponse createWebsite(@Valid @RequestBody CreateJobRequest request) {
+        return JobResponse.from(service.createJob("WEBSITE", request.url(), request.maxPages()));
+    }
+
+    @PostMapping("/business")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public JobResponse createBusiness(@Valid @RequestBody CreateJobRequest request) {
+        return JobResponse.from(service.createJob("BUSINESS", request.url(), request.maxPages()));
+    }
+
+    @PostMapping("/ecommerce")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public JobResponse createEcommerce(@Valid @RequestBody CreateJobRequest request) {
+        return JobResponse.from(service.createJob("ECOMMERCE", request.url(), request.maxPages()));
     }
 
     @GetMapping("/{id}")
@@ -35,7 +47,7 @@ public class JobController {
         return service.get(id).getResultsJson();
     }
 
-    public record CreateWebsiteJobRequest(
+    public record CreateJobRequest(
             @NotBlank String url,
             @Min(1) @Max(10) int maxPages
     ) {}
