@@ -13,10 +13,12 @@ import org.springframework.stereotype.Component;
 public class RobotsTxtPolicy {
     private final ScrapingProperties properties;
     private final UrlSafetyValidator validator;
+    private final RequestPacer requestPacer;
 
-    public RobotsTxtPolicy(ScrapingProperties properties, UrlSafetyValidator validator) {
+    public RobotsTxtPolicy(ScrapingProperties properties, UrlSafetyValidator validator, RequestPacer requestPacer) {
         this.properties = properties;
         this.validator = validator;
+        this.requestPacer = requestPacer;
     }
 
     public List<Rule> loadRules(URI page) throws IOException {
@@ -24,6 +26,12 @@ public class RobotsTxtPolicy {
             URI robots = new URI(page.getScheme(), null, page.getHost(), page.getPort(),
                     "/robots.txt", null, null);
             URI safeRobots = validator.validate(robots.toString());
+            try {
+                requestPacer.await(safeRobots);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Robots check was interrupted", exception);
+            }
             Connection.Response response = Jsoup.connect(safeRobots.toString())
                     .userAgent(properties.userAgent())
                     .timeout((int) properties.requestTimeout().toMillis())
