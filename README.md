@@ -37,15 +37,22 @@ The first release uses a modular monolith and a bounded in-process worker pool. 
 - Node.js 20+
 - Docker Desktop with Docker Compose
 
-## Run locally
+## Run the full stack with Docker
+
+1. Copy `.env.example` to `.env` and change the database password if the environment is shared.
+2. Start all services: `docker compose up --build`
+3. Open http://localhost:5173
+
+The API is available at http://localhost:8080 and its health endpoint at http://localhost:8080/api/health. OpenAPI UI: http://localhost:8080/swagger-ui/index.html. Stop with `docker compose down`; preserve the database volume unless you intentionally want to delete local data.
+
+## Run locally without containerizing the app
 
 1. Start PostgreSQL: `docker compose up -d postgres`
 2. Start the backend: `cd backend && mvn spring-boot:run`
 3. Start the frontend in another terminal: `cd frontend && npm install && npm run dev`
 4. Open http://localhost:5173
 
-Backend health: http://localhost:8080/api/health  
-OpenAPI UI: http://localhost:8080/swagger-ui/index.html
+The Vite development server proxies API requests to http://localhost:8080.
 
 Local database defaults are documented in `.env.example` and are for local development only. Replace them before shared or hosted deployment.
 
