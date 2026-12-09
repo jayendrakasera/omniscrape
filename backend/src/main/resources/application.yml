@@ -30,3 +30,9 @@ omniscrape:
     api-key: ${AI_API_KEY:}
     model: ${AI_MODEL:gpt-4o-mini}
     timeout: ${AI_TIMEOUT:45s}
+
+  discovery:
+    google-places:
+      enabled: ${GOOGLE_PLACES_ENABLED:false}
+      api-key: ${GOOGLE_MAPS_API_KEY:}
+      base-url: ${GOOGLE_PLACES_BASE_URL:https://places.googleapis.com/v1}

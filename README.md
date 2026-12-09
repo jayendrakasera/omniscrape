@@ -2,12 +2,13 @@
 
 OmniScrape is a modular web data extraction workspace built with **Java 21, Spring Boot, React, Vite and PostgreSQL**.
 
-The repository is being built as a modular monolith with four planned extraction areas:
+The repository is being built as a modular monolith with five extraction areas:
 
 1. **Website crawler** — bounded extraction of page titles, descriptions, headings, links and readable text from permitted public websites.
 2. **Business lead extraction** — reads Schema.org Organization/LocalBusiness JSON-LD and public `mailto:` / `tel:` links from crawled pages.
 3. **E-commerce extraction** — reads Schema.org Product, Offer and AggregateRating JSON-LD from crawled product pages.
-4. **AI-assisted structuring** — optional provider boundary; no AI API is enabled or called until a provider is configured.
+4. **Business discovery** — provider-based business search, initially through Google Places API (New), using a category and location query.
+5. **AI-assisted structuring** — optional provider boundary; no AI API is enabled or called until a provider is configured.
 
 ## Current implementation
 
@@ -24,6 +25,7 @@ Spring Boot API
     |-- website crawl module
     |-- Schema.org business lead extractor
     |-- Schema.org product/offer extractor
+    |-- business discovery provider boundary (Google Places API New)
     |-- optional AI provider boundary
 PostgreSQL + Flyway
 ```
@@ -63,11 +65,27 @@ Local database defaults are documented in `.env.example` and are for local devel
 - `POST /api/v1/jobs/website` — general website extraction
 - `POST /api/v1/jobs/business` — business details and public contact-link extraction
 - `POST /api/v1/jobs/ecommerce` — structured product/offer extraction
+- `GET /api/v1/discovery/status` — reports whether the configured discovery provider is ready
+- `POST /api/v1/discovery/businesses` — searches businesses by a free-text category + location query
 
-Each POST accepts JSON such as `{"url":"https://example.com","maxPages":3}`.
+Each extraction-job POST accepts JSON such as `{"url":"https://example.com","maxPages":3}`. Business discovery accepts `{"query":"manufacturers in Bhopal, Madhya Pradesh","maxResults":10}` (1–20 results).
 - `GET /api/v1/jobs/{id}`
 - `GET /api/v1/jobs/{id}/results`
 - `POST /api/v1/ai/extract` — optional AI extraction, body: `{"url":"https://example.com","maxPages":2,"instruction":"Extract a company profile"}`
+
+## Business Discovery (Google Places API New)
+
+Business Discovery is separate from website crawling. Enter a text query that includes both the business category and target location, for example `restaurants in Indore, Madhya Pradesh` or `manufacturers in Bhopal`. The backend calls Google Places Text Search (New) and returns business name, address, type, website, phone, rating and a Google Maps link when those fields are available. Results are returned to the browser and are not written to the OmniScrape database.
+
+To enable it, enable Places API (New) and billing in Google Cloud, create an API key restricted to the Places API, then set these variables in the root `.env` file:
+
+```dotenv
+GOOGLE_PLACES_ENABLED=true
+GOOGLE_MAPS_API_KEY=your-server-side-api-key
+GOOGLE_PLACES_BASE_URL=https://places.googleapis.com/v1
+```
+
+Restart with `docker compose up --build`. Keep the key server-side; never add it to frontend variables or commit it. The discovery request asks Google for contact and rating fields as well as basic place data, so review current Places API field pricing and usage limits before running searches. Google Places content is subject to Google's attribution, caching, display and usage policies; do not treat it as unrestricted permanent lead data. Website enrichment should be performed separately against business websites where permitted.
 
 ## Optional AI provider
 
