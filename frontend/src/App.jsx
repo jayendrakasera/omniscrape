@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import {
   Activity, ArrowDownToLine, ArrowUpRight, Blocks, Bot, Building2, Check,
   ChevronRight, Clock3, Database, FileSearch, Globe2, Layers3, LoaderCircle,
-  Menu, Plus, Search, Settings2, ShieldCheck, ShoppingBag, Sparkles, X
+  Menu, Plus, Search, Settings2, ShieldCheck, ShoppingBag, Sparkles, X, MapPin
 } from "lucide-react";
 import { api } from "./api";
+import BusinessDiscovery from "./BusinessDiscovery";
 
 const modules = [
   { id: "website", label: "Website crawler", description: "Extract page content, links, headings and metadata.", icon: Globe2, color: "blue", state: "Available", tag: "READY" },
   { id: "business", label: "Business leads", description: "Extract organization details and public contact links from structured website data.", icon: Building2, color: "violet", state: "Schema.org + contact links", tag: "READY" },
+  { id: "discovery", label: "Business discovery", description: "Find businesses by category and location using Google Places.", icon: MapPin, color: "violet", state: "Google Places API (New)", tag: "API KEY" },
   { id: "ecommerce", label: "E-commerce data", description: "Extract product names, offers, prices and ratings from structured page data.", icon: ShoppingBag, color: "amber", state: "Schema.org product data", tag: "READY" },
   { id: "ai", label: "AI extraction", description: "Turn extracted content into structured, validated JSON.", icon: Bot, color: "green", state: "Optional · not configured", tag: "OPTIONAL" }
 ];
@@ -203,7 +205,7 @@ function App() {
             <div className="date-chip"><Activity size={15} /> Modular workspace</div>
           </section>
 
-          {active === "ai" ? (
+          {active === "discovery" ? <BusinessDiscovery health={health} /> : active === "ai" ? (
             <>
               <section className="section-heading">
                 <div><h2>Extract with AI</h2><p>Fetch up to three permitted pages, then ask a configured AI provider to return structured JSON.</p></div>
@@ -353,8 +355,8 @@ function App() {
               )}
 
               <section className="section-heading modules-heading">
-                <div><h2>Extraction modules</h2><p>One workspace. Four ways to turn web content into useful data.</p></div>
-                <span className="section-meta">4 MODULES</span>
+                <div><h2>Extraction modules</h2><p>One workspace. Five ways to discover and structure useful data.</p></div>
+                <span className="section-meta">5 MODULES</span>
               </section>
               <section className="module-grid">
                 {modules.map((item) => (
