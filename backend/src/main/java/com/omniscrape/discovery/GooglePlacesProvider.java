@@ -64,7 +64,7 @@ public class GooglePlacesProvider implements BusinessDiscoveryProvider {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(java.util.Map.of(
                             "textQuery", query,
-                            "maxResultCount", maxResults,
+                            "pageSize", maxResults,
                             "languageCode", "en"
                     ))
                     .retrieve()
