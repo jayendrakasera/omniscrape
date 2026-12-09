@@ -31,7 +31,6 @@ omniscrape:
     model: ${AI_MODEL:gpt-4o-mini}
     timeout: ${AI_TIMEOUT:45s}
 
-omniscrape:
   discovery:
     google-places:
       enabled: ${GOOGLE_PLACES_ENABLED:false}
