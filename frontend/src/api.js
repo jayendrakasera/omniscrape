@@ -31,5 +31,10 @@ export const api = {
     body: JSON.stringify(payload)
   }),
   getJob: (id) => request(`/api/v1/jobs/${id}`),
-  getResults: (id) => request(`/api/v1/jobs/${id}/results`)
+  getResults: (id) => request(`/api/v1/jobs/${id}/results`),
+  discoveryStatus: () => request("/api/v1/discovery/status"),
+  searchBusinesses: (payload) => request("/api/v1/discovery/businesses", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  })
 };
